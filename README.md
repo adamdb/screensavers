@@ -88,3 +88,7 @@ Developer switches. None of them shows a window on screen:
 - Toaster Flock: `Count`, `Speed`, `Toast`.
 - Aquarium: `Fish`, `Speed`.
 - Mowing Day: `Speed`, `Start`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
