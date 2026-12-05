@@ -24,6 +24,9 @@ namespace Savers
 
         public static void Quit() { quit = true; }
 
+        /// <summary>True while /bench runs: scenes then wait for the graphics card each frame so its time is counted.</summary>
+        public static bool Measuring { get; private set; }
+
         public static bool Settling { get { return uptime.ElapsedMilliseconds < SettleMilliseconds; } }
 
         public static void PointerAt(Point position)
@@ -274,12 +277,12 @@ namespace Savers
                     }
                     string path = times.Length == 1 ? output : Path.Combine(Path.GetDirectoryName(output),
                         Path.GetFileNameWithoutExtension(output) + "-" + time + "s" + Path.GetExtension(output));
-                    using (Bitmap view = scene.Back.Wrap(PixelFormat.Format32bppRgb))
+                    using (Bitmap view = scene.Snapshot())
                         view.Save(path, ImageFormat.Png);
                 }
                 File.WriteAllText(output + ".txt", string.Format(Invariant,
-                    "{0}x{1}: built in {2:0} ms; {3} steps, {4:0.00} ms each on average{5}",
-                    width, height, buildMs, steps, steps == 0 ? 0 : stepSeconds / steps * 1000, Environment.NewLine));
+                    "{0}x{1}: built in {2:0} ms; {3} steps, {4:0.00} ms each on average; drawn with {5}{6}",
+                    width, height, buildMs, steps, steps == 0 ? 0 : stepSeconds / steps * 1000, scene.Describe(), Environment.NewLine));
             }
             return 0;
         }
@@ -333,6 +336,7 @@ namespace Savers
         static int RunBench(string[] args)
         {
             Native.SetDpiAwareness(true);
+            Measuring = true;
             double seconds = args.Length > 2 ? double.Parse(args[2], Invariant) : 3;
             int width = args.Length > 4 ? int.Parse(args[3]) : 1920;
             int height = args.Length > 4 ? int.Parse(args[4]) : 1080;
@@ -352,9 +356,9 @@ namespace Savers
             double total = 0;
             foreach (double cost in costs) total += cost;
             string report = costs.Count == 0 ? "no frames" : string.Format(Invariant,
-                "{0}x{1}: setup {2:0} ms, {3} frames in {4:0.0} s ({5:0.0} fps), work per frame avg {6:0.00} ms, median {7:0.00} ms, worst {8:0.00} ms",
+                "{0}x{1}: setup {2:0} ms, {3} frames in {4:0.0} s ({5:0.0} fps), work per frame avg {6:0.00} ms, median {7:0.00} ms, worst {8:0.00} ms; {9}",
                 width, height, setupMs, costs.Count, seconds, costs.Count / seconds,
-                total / costs.Count * 1000, costs[costs.Count / 2] * 1000, costs[costs.Count - 1] * 1000);
+                total / costs.Count * 1000, costs[costs.Count / 2] * 1000, costs[costs.Count - 1] * 1000, scene.Describe());
             File.WriteAllText(args[1], report + Environment.NewLine);
             return 0;
         }

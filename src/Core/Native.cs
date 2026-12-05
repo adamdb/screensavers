@@ -10,6 +10,9 @@ namespace Savers
         public const int WS_POPUP = unchecked((int)0x80000000);
         public const int WS_CHILD = 0x40000000;
         public const int WS_VISIBLE = 0x10000000;
+        public const int WS_CLIPCHILDREN = 0x02000000;
+        public const int WS_CLIPSIBLINGS = 0x04000000;
+        public const int CS_OWNDC = 0x0020;
         public const int WS_EX_TOPMOST = 0x00000008;
         public const int WS_EX_TOOLWINDOW = 0x00000080;
         public const int WS_EX_NOACTIVATE = 0x08000000;

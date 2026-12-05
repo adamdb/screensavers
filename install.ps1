@@ -4,11 +4,11 @@ user. Run from Windows, or from WSL with:
 
     powershell.exe -ExecutionPolicy Bypass -File "$(wslpath -w install.ps1)" [options]
 
-  -Select <name>  Toasters, Aquarium or Mower (full names work too). Without it, a
+  -Select <name>  Toasters, Aquarium, Freshwater or Mower (full names work too). Without it, a
                   selection that is already one of these stays selected; otherwise
                   Toaster Flock is selected.
   -NoDialog       Do not open Screen Saver Settings afterwards.
-  -System         Also copy them into System32, so that all three are listed in Screen
+  -System         Also copy them into System32, so that all of them are listed in Screen
                   Saver Settings. Windows will ask for administrator rights.
 #>
 param(
@@ -18,13 +18,13 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$savers = [ordered]@{ Toasters = 'Toaster Flock'; Aquarium = 'Aquarium'; Mower = 'Mowing Day' }
+$savers = [ordered]@{ Toasters = 'Toaster Flock'; Aquarium = 'Aquarium'; Freshwater = 'Freshwater Tank'; Mower = 'Mowing Day' }
 function Find-Saver([string]$name) {
     $plain = ($name -replace '\s', '')
     foreach ($key in $savers.Keys) {
         if ($plain -ieq $key -or $plain -ieq ($savers[$key] -replace '\s', '')) { return $savers[$key] }
     }
-    throw "Unknown screen saver '$name'. Choose Toasters, Aquarium or Mower."
+    throw "Unknown screen saver '$name'. Choose Toasters, Aquarium, Freshwater or Mower."
 }
 if ($Select) { $Select = Find-Saver $Select }
 

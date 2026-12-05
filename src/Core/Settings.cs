@@ -84,19 +84,41 @@ namespace Savers
             }
         }
 
-        /// <summary>Applies a "Key=value" override, as the developer switches accept.</summary>
+        readonly Dictionary<string, int> extras = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Applies a "Key=value" override, as the developer switches accept. Keys that are
+        /// not settings are kept as extras, for test modes a scene may offer.
+        /// </summary>
         public void Assign(string assignment)
         {
             int equals = assignment.IndexOf('=');
             if (equals <= 0) throw new ArgumentException("Expected Key=value, got " + assignment);
-            this[assignment.Substring(0, equals).Trim()] = int.Parse(assignment.Substring(equals + 1).Trim());
+            string key = assignment.Substring(0, equals).Trim();
+            int value = int.Parse(assignment.Substring(equals + 1).Trim());
+            if (FindOrNull(key) != null) this[key] = value;
+            else extras[key] = value;
+        }
+
+        /// <summary>A developer extra given on the command line, or <paramref name="fallback"/>.</summary>
+        public int Extra(string key, int fallback)
+        {
+            int value;
+            return extras.TryGetValue(key, out value) ? value : fallback;
+        }
+
+        static Option FindOrNull(string key)
+        {
+            foreach (Option option in Product.Options)
+                if (string.Equals(option.Key, key, StringComparison.OrdinalIgnoreCase)) return option;
+            return null;
         }
 
         static Option Find(string key)
         {
-            foreach (Option option in Product.Options)
-                if (string.Equals(option.Key, key, StringComparison.OrdinalIgnoreCase)) return option;
-            throw new ArgumentException("No setting called " + key);
+            Option option = FindOrNull(key);
+            if (option == null) throw new ArgumentException("No setting called " + key);
+            return option;
         }
     }
 }

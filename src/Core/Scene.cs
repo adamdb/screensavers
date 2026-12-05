@@ -33,12 +33,27 @@ namespace Savers
         protected readonly List<Rectangle> Dirty = new List<Rectangle>();
         protected static readonly Native.BLENDFUNCTION Over = MakeOver();
 
-        protected Scene(int width, int height)
+        protected Scene(int width, int height) : this(width, height, true) { }
+
+        /// <summary>Scenes that draw with the graphics card pass false: they keep no back buffer here.</summary>
+        protected Scene(int width, int height, bool backBuffer)
         {
             Width = Math.Max(1, width);
             Height = Math.Max(1, height);
-            Back = new Surface(Width, Height);
+            if (backBuffer) Back = new Surface(Width, Height);
         }
+
+        /// <summary>True when the window should keep one device context for its whole life (OpenGL needs it).</summary>
+        public virtual bool OwnDc { get { return false; } }
+
+        /// <summary>Called once the scene's window exists.</summary>
+        public virtual void Attach(IntPtr window) { }
+
+        /// <summary>What draws the scene, for test reports.</summary>
+        public virtual string Describe() { return "GDI"; }
+
+        /// <summary>The current picture. The caller disposes it before the scene.</summary>
+        public virtual Bitmap Snapshot() { return Back.Wrap(PixelFormat.Format32bppRgb); }
 
         public void Step(float dt)
         {
@@ -48,7 +63,7 @@ namespace Savers
 
         protected abstract void Update(float dt);
 
-        public void Present(IntPtr target, bool everything)
+        public virtual void Present(IntPtr target, bool everything)
         {
             if (everything)
             {
@@ -102,7 +117,7 @@ namespace Savers
 
         public virtual void Dispose()
         {
-            Back.Dispose();
+            if (Back != null) Back.Dispose();
         }
 
         static Native.BLENDFUNCTION MakeOver()

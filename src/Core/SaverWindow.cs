@@ -43,7 +43,13 @@ namespace Savers
                 cp.ExStyle = Native.WS_EX_TOOLWINDOW |
                     (role == WindowRole.FullScreen ? Native.WS_EX_TOPMOST : Native.WS_EX_NOACTIVATE);
             }
+            if (scene.OwnDc)
+            {
+                cp.ClassStyle = Native.CS_OWNDC;
+                cp.Style |= Native.WS_CLIPCHILDREN | Native.WS_CLIPSIBLINGS;
+            }
             CreateHandle(cp);
+            scene.Attach(Handle);
         }
 
         public bool Alive { get { return Handle != IntPtr.Zero; } }

@@ -61,8 +61,11 @@ namespace Savers
         static readonly float[] LayerZ = { 100, 200, 300 };
         // Design units per second, at the nearest depth.
         static readonly float[] Cruise = { 34, 28, 17, 21, 12, 46 };
-        static readonly int[] Common = { AquaArt.Clown, AquaArt.Clown, AquaArt.Clown, AquaArt.Tang, AquaArt.Tang,
-                                          AquaArt.Angel, AquaArt.Angel, AquaArt.Gold, AquaArt.Gold, AquaArt.Puffer };
+        // Each tank keeps to its own water: sea fish in the reef, river fish in the freshwater tank.
+        static readonly int[] Marine = { AquaArt.Clown, AquaArt.Clown, AquaArt.Clown, AquaArt.Tang, AquaArt.Tang, AquaArt.Puffer };
+        static readonly int[] River = { AquaArt.Angel };
+        readonly bool marine;
+        readonly int[] Common;
 
         readonly Surface water;
         readonly SpriteSheet[] fish = new SpriteSheet[Layers];
@@ -80,8 +83,10 @@ namespace Savers
         float jellyX, jellyY, jellyPulse, jellyDrift;
         bool jellySinking;
 
-        public AquaScene(SceneContext context) : base(context.Width, context.Height)
+        public AquaScene(SceneContext context, bool marine) : base(context.Width, context.Height)
         {
+            this.marine = marine;
+            Common = marine ? Marine : River;
             random = new Random(context.Seed);
             unit = Height / (context.Small ? 330f : 760f);
             speed = 0.35f + 0.13f * context.Settings["Speed"];
@@ -131,7 +136,9 @@ namespace Savers
             AddWeed(frontWeeds, AquaArt.Kelp, Width * Paint.Range(random, 0.02f, 0.08f), Height + unit * 8, 400);
             AddWeed(frontWeeds, AquaArt.Grass, Width * Paint.Range(random, 0.86f, 0.96f), Height + unit * 4, 401);
 
-            for (int i = 0; i < count; i++)
+            // In fresh water most of the fish are in the tetra schools; a few angelfish swim alone.
+            int solos = marine ? count : Math.Max(1, count / 4);
+            for (int i = 0; i < solos; i++)
             {
                 Swimmer s = new Swimmer();
                 s.Species = Common[random.Next(Common.Length)];
@@ -141,7 +148,8 @@ namespace Savers
                 Launch(s, true);
             }
 
-            int schools = count >= 16 ? 2 : count >= 6 ? 1 : 0;
+            // Tetras school, but only in fresh water.
+            int schools = marine ? 0 : count >= 16 ? 2 : count >= 4 ? 1 : 0;
             for (int school = 0; school < schools; school++)
             {
                 Swimmer leader = new Swimmer();
@@ -166,7 +174,7 @@ namespace Savers
                 }
             }
 
-            if (count >= 6)
+            if (marine && count >= 6)
             {
                 jelly.Sheet = jellies;
                 jelly.Z = 190;

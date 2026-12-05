@@ -4,9 +4,9 @@ using System.Drawing.Imaging;
 using System.Reflection;
 
 [assembly: AssemblyTitle("Aquarium")]
-[assembly: AssemblyDescription("A screen saver of a tropical fish tank")]
+[assembly: AssemblyDescription("A screen saver of a coral reef aquarium in 3D")]
 [assembly: AssemblyProduct("Aquarium")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
 
 namespace Savers
 {
@@ -23,7 +23,7 @@ namespace Savers
 
         public static bool WantsDesktop(Settings settings) { return false; }
 
-        public static Scene CreateScene(SceneContext context) { return new AquaScene(context); }
+        public static Scene CreateScene(SceneContext context) { return new ReefScene(context); }
 
         public static void DrawIcon(Graphics g, int size)
         {
